@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: officina
       POSTGRES_PASSWORD: ${DB_PASSWORD:-officina}
     volumes:
-      - dati-db:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U officina -d officina"]
       interval: 3s
@@ -26,4 +26,4 @@ services:
         condition: service_healthy
 
 volumes:
-  dati-db:
+  db-data:

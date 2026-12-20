@@ -1,3 +1,3 @@
 # Officina
 
-API REST con Quarkus per gestire i veicoli presenti in un'officina.
+REST API built with Quarkus to manage the vehicles in a repair garage.
