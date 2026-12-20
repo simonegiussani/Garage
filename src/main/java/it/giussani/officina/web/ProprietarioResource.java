@@ -1,8 +1,7 @@
-package it.giussani.officina.rest;
+package it.giussani.officina.web;
 
-import io.quarkus.panache.common.Sort;
-import it.giussani.officina.entity.Proprietario;
-import jakarta.transaction.Transactional;
+import it.giussani.officina.persistence.model.Proprietario;
+import it.giussani.officina.service.ProprietarioService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -19,6 +18,12 @@ import java.util.List;
 @Path("/proprietari")
 public class ProprietarioResource {
 
+    private final ProprietarioService proprietarioService;
+
+    public ProprietarioResource(ProprietarioService proprietarioService) {
+        this.proprietarioService = proprietarioService;
+    }
+
     public record NuovoProprietario(
             @NotNull @Pattern(regexp = "[A-Za-z0-9]{16}", message = "deve avere 16 lettere o cifre") String codiceFiscale,
             @NotBlank @Size(max = 80) String nome,
@@ -30,25 +35,13 @@ public class ProprietarioResource {
 
     @GET
     public List<Proprietario> elenco() {
-        return Proprietario.listAll(Sort.by("cognome", "nome"));
+        return proprietarioService.elenco();
     }
 
     @POST
-    @Transactional
     public Response crea(@NotNull @Valid NuovoProprietario dati) {
-        String codiceFiscale = dati.codiceFiscale().toUpperCase();
-        if (Proprietario.count("codiceFiscale", codiceFiscale) > 0) {
-            throw new ErroreApi(Response.Status.CONFLICT, "Codice fiscale gia' registrato");
-        }
-
-        Proprietario proprietario = new Proprietario();
-        proprietario.setCodiceFiscale(codiceFiscale);
-        proprietario.setNome(dati.nome());
-        proprietario.setCognome(dati.cognome());
-        proprietario.setTelefono(dati.telefono());
-        proprietario.setEmail(dati.email());
-        proprietario.persist();
-
+        Proprietario proprietario = proprietarioService.crea(
+                dati.codiceFiscale(), dati.nome(), dati.cognome(), dati.telefono(), dati.email());
         return Response.status(Response.Status.CREATED).entity(proprietario).build();
     }
 }

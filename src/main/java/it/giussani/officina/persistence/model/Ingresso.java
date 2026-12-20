@@ -1,6 +1,5 @@
-package it.giussani.officina.entity;
+package it.giussani.officina.persistence.model;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,13 +13,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.OffsetDateTime;
-import java.util.List;
 
 /** Una permanenza del veicolo in officina, dall'arrivo al ritiro. */
 @Entity
 @Getter
 @Setter
-public class Ingresso extends PanacheEntityBase {
+public class Ingresso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,19 +44,4 @@ public class Ingresso extends PanacheEntityBase {
 
     @Column(name = "data_ritiro")
     private OffsetDateTime dataRitiro;
-
-    /** Un veicolo e' in officina finche' non viene ritirato. */
-    public static List<Ingresso> presenti() {
-        return list("""
-                from Ingresso i
-                join fetch i.veicolo v
-                join fetch v.proprietario
-                where i.dataRitiro is null
-                order by i.dataIngresso
-                """);
-    }
-
-    public static boolean inOfficina(Veicolo veicolo) {
-        return count("veicolo = ?1 and dataRitiro is null", veicolo) > 0;
-    }
 }

@@ -1,4 +1,4 @@
-package it.giussani.officina.entity;
+package it.giussani.officina.persistence.model;
 
 /** Gli stati sono in ordine: un veicolo puo' passare solo a quello successivo. */
 public enum StatoLavorazione {

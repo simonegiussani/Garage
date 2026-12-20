@@ -1,4 +1,4 @@
-package it.giussani.officina.rest;
+package it.giussani.officina.service;
 
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;

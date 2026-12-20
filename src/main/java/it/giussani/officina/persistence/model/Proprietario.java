@@ -1,6 +1,5 @@
-package it.giussani.officina.entity;
+package it.giussani.officina.persistence.model;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -12,7 +11,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class Proprietario extends PanacheEntityBase {
+public class Proprietario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

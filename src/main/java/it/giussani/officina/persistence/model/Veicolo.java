@@ -1,6 +1,5 @@
-package it.giussani.officina.entity;
+package it.giussani.officina.persistence.model;
 
-import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,7 +12,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class Veicolo extends PanacheEntityBase {
+public class Veicolo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,13 +27,4 @@ public class Veicolo extends PanacheEntityBase {
     @ManyToOne
     @JoinColumn(name = "proprietario_id")
     private Proprietario proprietario;
-
-    /** Le targhe sono salvate in maiuscolo e senza spazi. */
-    public static String normalizzaTarga(String targa) {
-        return targa.replace(" ", "").toUpperCase();
-    }
-
-    public static Veicolo cercaPerTarga(String targa) {
-        return find("targa", normalizzaTarga(targa)).firstResult();
-    }
 }
