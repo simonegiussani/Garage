@@ -17,29 +17,29 @@ abstract class ApiTestBase {
     AgroalDataSource dataSource;
 
     @BeforeEach
-    void svuotaDatabase() throws SQLException {
-        try (var connessione = dataSource.getConnection(); var istruzione = connessione.createStatement()) {
-            istruzione.execute("truncate ingresso, veicolo, proprietario restart identity");
+    void clearDatabase() throws SQLException {
+        try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
+            statement.execute("truncate visit, vehicle, owner restart identity");
         }
     }
 
-    static ValidatableResponse get(String percorso) {
-        return given().when().get(percorso).then();
+    static ValidatableResponse get(String path) {
+        return given().when().get(path).then();
     }
 
-    static ValidatableResponse post(String percorso, Map<String, ?> dati) {
-        return given().contentType(ContentType.JSON).body(dati).when().post(percorso).then();
+    static ValidatableResponse post(String path, Map<String, ?> data) {
+        return given().contentType(ContentType.JSON).body(data).when().post(path).then();
     }
 
-    static ValidatableResponse put(String percorso, Map<String, ?> dati) {
-        return given().contentType(ContentType.JSON).body(dati).when().put(percorso).then();
+    static ValidatableResponse put(String path, Map<String, ?> data) {
+        return given().contentType(ContentType.JSON).body(data).when().put(path).then();
     }
 
-    static ValidatableResponse creaProprietario(String codiceFiscale) {
-        return post("/proprietari", Map.of("codiceFiscale", codiceFiscale, "nome", "Mario", "cognome", "Rossi"));
+    static ValidatableResponse createOwner(String taxCode) {
+        return post("/owners", Map.of("taxCode", taxCode, "firstName", "Mario", "lastName", "Rossi"));
     }
 
-    static ValidatableResponse creaVeicolo(String targa, int proprietarioId) {
-        return post("/veicoli", Map.of("targa", targa, "marca", "Fiat", "modello", "Panda", "proprietarioId", proprietarioId));
+    static ValidatableResponse createVehicle(String licensePlate, int ownerId) {
+        return post("/vehicles", Map.of("licensePlate", licensePlate, "brand", "Fiat", "model", "Panda", "ownerId", ownerId));
     }
 }

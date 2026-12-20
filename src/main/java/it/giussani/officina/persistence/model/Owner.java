@@ -1,30 +1,32 @@
 package it.giussani.officina.persistence.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 @Getter
 @Setter
-public class Veicolo {
+public class Owner {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String targa;
+    @Column(name = "tax_code")
+    private String taxCode;
 
-    private String marca;
+    @Column(name = "first_name")
+    private String firstName;
 
-    private String modello;
+    @Column(name = "last_name")
+    private String lastName;
 
-    @ManyToOne
-    @JoinColumn(name = "proprietario_id")
-    private Proprietario proprietario;
+    private String phone;
+
+    private String email;
 }

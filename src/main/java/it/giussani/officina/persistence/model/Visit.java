@@ -14,34 +14,34 @@ import lombok.Setter;
 
 import java.time.OffsetDateTime;
 
-/** Una permanenza del veicolo in officina, dall'arrivo al ritiro. */
+/** A vehicle's stay in the garage, from arrival to collection. */
 @Entity
 @Getter
 @Setter
-public class Ingresso {
+public class Visit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "veicolo_id")
-    private Veicolo veicolo;
+    @JoinColumn(name = "vehicle_id")
+    private Vehicle vehicle;
 
     @Enumerated(EnumType.STRING)
-    private StatoLavorazione stato;
+    private VisitStatus status;
 
-    private String descrizione;
+    private String description;
 
-    @Column(name = "data_ingresso")
-    private OffsetDateTime dataIngresso;
+    @Column(name = "arrived_at")
+    private OffsetDateTime arrivedAt;
 
-    @Column(name = "data_inizio_lavorazione")
-    private OffsetDateTime dataInizioLavorazione;
+    @Column(name = "started_at")
+    private OffsetDateTime startedAt;
 
-    @Column(name = "data_fine_lavorazione")
-    private OffsetDateTime dataFineLavorazione;
+    @Column(name = "finished_at")
+    private OffsetDateTime finishedAt;
 
-    @Column(name = "data_ritiro")
-    private OffsetDateTime dataRitiro;
+    @Column(name = "collected_at")
+    private OffsetDateTime collectedAt;
 }
