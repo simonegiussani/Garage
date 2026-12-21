@@ -168,24 +168,28 @@ function heroNote() {
 
 function stat(status) {
     const inStatus = withStatus(status);
-    // visits are sorted by arrival, so the first one has been here the longest
-    const oldest = inStatus[0];
     const link = element("a", undefined, "stat");
     link.href = "#lavagna";
     link.dataset.status = status;
-    if (!oldest) link.dataset.empty = "";
+    if (inStatus.length === 0) link.dataset.empty = "";
 
-    const symbol = element("i");
-    symbol.append(icon(STATUS[status].icon));
-    link.append(symbol,
-        group(element("b", STATUS[status].plural),
-            element("small", oldest ? `Da più tempo: ${carName(oldest.vehicle)}, ${daysAgo(oldest.arrivedAt)}` : "Nessun veicolo")),
-        element("strong", inStatus.length), element("span", "Vedi auto", "button"));
+    const name = element("b", STATUS[status].plural);
+    name.prepend(icon(STATUS[status].icon));
+    link.append(element("strong", inStatus.length),
+        group(name, element("small", statSummary(inStatus))),
+        element("span", "Vedi auto", "button"));
     link.onclick = event => {
         event.preventDefault();
         run(() => showColumn(status));
     };
     return link;
+}
+
+/** One vehicle: its name and arrival. More than one: all the names, from the one that arrived first. */
+function statSummary(inStatus) {
+    if (inStatus.length === 0) return "Nessun veicolo";
+    if (inStatus.length > 1) return inStatus.map(visit => carName(visit.vehicle)).join(", ");
+    return `${carName(inStatus[0].vehicle)}, ${daysAgo(inStatus[0].arrivedAt)}`;
 }
 
 /** Opens the board as it is now and highlights the column of the status. */

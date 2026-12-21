@@ -36,41 +36,36 @@
                 <h2 id="greeting">Buongiorno,</h2>
                 <p>Ecco cosa succede oggi in officina.</p>
             </div>
-            <a class="button" href="/vehicles/present/excel">Scarica Excel di oggi</a>
+            <div class="tools">
+                <form id="history-form" class="ask" role="search">
+                    <input name="licensePlate" list="plates" required maxlength="12" autocomplete="off"
+                           placeholder="Storico: scrivi una targa" aria-label="Targa di cui vedere lo storico">
+                    <datalist id="plates"></datalist>
+                    <button aria-label="Mostra storico"></button>
+                </form>
+                <a class="button" href="/vehicles/present/excel">Scarica Excel di oggi</a>
+            </div>
         </div>
 
         <div class="overview">
             <article class="hero">
-                <h3>In officina adesso</h3>
-                <p class="total"><strong id="total"></strong> <span id="total-label"></span></p>
-                <p id="hero-note"></p>
+                <div class="now">
+                    <h3>In officina adesso</h3>
+                    <p class="total"><strong id="total"></strong> <span id="total-label"></span></p>
+                    <p id="hero-note"></p>
+                </div>
+                <div class="trend">
+                    <h3>Ultimi 7 giorni</h3>
+                    <div id="week" class="week"></div>
+                </div>
             </article>
             <div id="stats" class="stats"></div>
         </div>
 
-        <div class="home-grid">
-            <article class="panel">
-                <div class="panel-head"><h3>Da fare adesso</h3><a class="button" id="tasks-more" href="#lavagna">Apri la lavagna</a></div>
-                <ul id="tasks" class="tasks"></ul>
-            </article>
-
-            <aside>
-                <form id="history-form" class="side" role="search">
-                    <h3><label for="history-plate">Storico di un veicolo</label></h3>
-                    <p>Tutte le volte che è stato in officina.</p>
-                    <div class="ask">
-                        <input id="history-plate" name="licensePlate" list="plates" required maxlength="12" autocomplete="off" placeholder="Scrivi una targa">
-                        <datalist id="plates"></datalist>
-                        <button aria-label="Mostra storico"></button>
-                    </div>
-                </form>
-                <div class="side chart">
-                    <h3>Ultimi 7 giorni</h3>
-                    <p>Veicoli in officina ogni giorno.</p>
-                    <div id="week" class="week"></div>
-                </div>
-            </aside>
-        </div>
+        <article class="panel">
+            <div class="panel-head"><h3>Da fare adesso</h3><a class="button" id="tasks-more" href="#lavagna">Apri la lavagna</a></div>
+            <ul id="tasks" class="tasks"></ul>
+        </article>
     </section>
 
     <section data-view="lavagna" hidden>

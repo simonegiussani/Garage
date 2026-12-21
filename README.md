@@ -1,81 +1,120 @@
 # Officina JKR
 
-REST API built with Quarkus to manage the vehicles in a repair garage: which vehicles are present,
-the status of their repair, the history of each vehicle and an Excel export.
-A simple web dashboard uses the API from the browser.
+API REST con Quarkus per gestire i veicoli di un'officina: quali sono presenti, a che punto è la lavorazione,
+lo storico di ogni veicolo e l'export in Excel. Una semplice pagina web usa l'API dal browser.
 
-## Technologies
+## Avvio rapido con Docker
 
-Java 21, Quarkus 3.40, Hibernate ORM with Panache, PostgreSQL 16, Flyway, Apache POI, Docker.
+Serve solo [Docker Desktop](https://www.docker.com/products/docker-desktop/), installato e **aperto**.
+Java e PostgreSQL non servono: sono già dentro i container.
 
-## Run with Docker
+**1. Scarica il progetto**
 
-Only Docker is required. This command builds the application and starts it with its database:
+```bash
+git clone https://github.com/simonegiussani/Garage.git
+cd Garage
+```
+
+**2. Avvia applicazione e database**
 
 ```bash
 docker compose up --build
 ```
 
-Open the dashboard at <http://localhost:8080>. The tables are created automatically.
+La prima volta ci vuole un po', perché Docker scarica le immagini e compila il progetto.
+È pronto quando nel terminale compare `Listening on: http://0.0.0.0:8080`.
 
-To load some sample data, run this once in another terminal:
+**3. Apri la pagina**
+
+<http://localhost:8080>
+
+Le tabelle vengono create da sole, ma il database all'inizio è vuoto.
+
+**4. Carica i dati di esempio** (facoltativo, una volta sola)
+
+Lascia aperto il primo terminale e, in un secondo terminale nella cartella `Garage`, esegui:
 
 ```bash
 docker compose exec -T db psql -U officina -d officina < sample-data.sql
 ```
 
-To stop everything, press `Ctrl+C`. To also delete the data, run `docker compose down -v`.
+Su Windows, con PowerShell:
 
-## Run without Docker
+```powershell
+Get-Content sample-data.sql | docker compose exec -T db psql -U officina -d officina
+```
 
-You need Java 21 or later and PostgreSQL.
+Poi ricarica la pagina.
 
-1. Create the database: `createdb officina`
-2. Copy `.env.example` to `.env` and enter your PostgreSQL user and password.
-3. Start the application: `./mvnw quarkus:dev`
-4. Optionally load the sample data: `psql -d officina -f sample-data.sql`
-5. Open the dashboard at <http://localhost:8080>
+**5. Ferma tutto**
 
-## Dashboard
+Premi `Ctrl+C` nel primo terminale. I dati restano salvati per la volta dopo.
+Per cancellare anche quelli: `docker compose down -v`.
 
-The home page shows how many vehicles are in each status, what to do next for each of them, the last 7 days,
-the history of a vehicle and a link to the Excel file. The board has one column for each
-status, now or on a chosen day. Two more pages list vehicles and owners. It also has forms to add owners, vehicles and arrivals, and each vehicle can be moved to
-another status with its button or by dragging it to another column. The page is in Italian, while the API is in
-English. It is plain HTML, CSS and JavaScript and only calls the API described below.
+### Se qualcosa non va
+
+| Problema | Soluzione |
+|---|---|
+| `Cannot connect to the Docker daemon` | Docker Desktop è chiuso: aprilo e riprova |
+| `port is already allocated` | La porta 8080 è occupata: usa `APP_PORT=8090 docker compose up --build` (in PowerShell: `$env:APP_PORT=8090; docker compose up --build`) e apri <http://localhost:8090> |
+| `duplicate key value` caricando i dati | I dati di esempio ci sono già |
+
+## Tecnologie
+
+Java 21, Quarkus 3.40, Hibernate ORM con Panache, PostgreSQL 16, Flyway, Apache POI, Docker.
+
+## Avvio senza Docker
+
+Servono Java 21 o successivo e PostgreSQL.
+
+1. Crea il database: `createdb officina`
+2. Copia `.env.example` in `.env` e inserisci utente e password del tuo PostgreSQL
+3. Avvia l'applicazione: `./mvnw quarkus:dev`
+4. Se vuoi, carica i dati di esempio: `psql -d officina -f sample-data.sql`
+5. Apri <http://localhost:8080>
+
+## Pagina web
+
+La Home mostra quanti veicoli sono in officina, gli ultimi 7 giorni, quanti sono in ogni stato e cosa fare per
+ciascuno. Da lì si cerca lo storico di un veicolo e si scarica l'Excel.
+
+La Lavagna ha una colonna per ogni stato, adesso o in un giorno scelto. Un veicolo cambia stato con il suo
+pulsante o trascinandolo in un'altra colonna. Altre due pagine elencano veicoli e proprietari.
+
+È fatta con HTML, CSS e JavaScript semplici e usa solo l'API descritta qui sotto.
 
 ## API
 
-| Method | Path | Description |
+| Metodo | Indirizzo | Cosa fa |
 |---|---|---|
-| GET | `/vehicles/present` | Vehicles in the garage right now |
-| GET | `/vehicles/present?date=2026-12-18` | Vehicles that were in the garage on that day |
-| GET | `/vehicles/present/excel` | Excel file with the vehicles in the garage today |
-| GET | `/vehicles/{licensePlate}/history` | Every visit of a vehicle, from the most recent |
-| GET, POST | `/vehicles` | List or register vehicles |
-| GET, POST | `/owners` | List or register owners |
-| POST | `/visits` | Register the arrival of a vehicle |
-| PUT | `/visits/{id}/status` | Move a visit to the next status |
+| GET | `/vehicles/present` | Veicoli in officina adesso |
+| GET | `/vehicles/present?date=2026-12-18` | Veicoli in officina in quel giorno |
+| GET | `/vehicles/present/excel` | File Excel dei veicoli in officina oggi |
+| GET | `/vehicles/{licensePlate}/history` | Storico di un veicolo, dal più recente |
+| GET, POST | `/vehicles` | Elenca o registra i veicoli |
+| GET, POST | `/owners` | Elenca o registra i proprietari |
+| POST | `/visits` | Registra l'arrivo di un veicolo |
+| PUT | `/visits/{id}/status` | Cambia lo stato di una lavorazione |
 
-A day includes the vehicles that arrived or were collected during that day, in Italian time.
-Dates in JSON are in UTC, the Excel file is in Italian and uses Italian time.
+Un giorno comprende anche i veicoli arrivati o ritirati durante quel giorno, in ora italiana.
+Le date nel JSON sono in UTC, quelle nel file Excel in ora italiana.
 
-### Status
+### Stati
 
-A visit goes through these statuses, one at a time and in this order. Until the vehicle is collected,
-a visit that is `IN_PROGRESS` or `READY` can go back to `ACCEPTED`, which clears its start and finish dates.
+Gli stati si seguono uno alla volta, in quest'ordine. Finché il veicolo non è ritirato, da `IN_PROGRESS` o `READY`
+si può tornare ad `ACCEPTED`: in quel caso le date di inizio e fine lavorazione vengono cancellate.
 
-| Status | Meaning | Date saved |
+| Stato | Significato | Data salvata |
 |---|---|---|
-| `ARRIVED` | The vehicle is in the garage | `arrivedAt` |
-| `ACCEPTED` | The repair has been accepted | |
-| `IN_PROGRESS` | The repair has started | `startedAt` |
-| `READY` | The repair is finished | `finishedAt` |
-| `COLLECTED` | The owner has collected the vehicle | `collectedAt` |
+| `ARRIVED` | Arrivato | `arrivedAt` |
+| `ACCEPTED` | Accettato | |
+| `IN_PROGRESS` | In lavorazione | `startedAt` |
+| `READY` | Pronto | `finishedAt` |
+| `COLLECTED` | Ritirato | `collectedAt` |
 
-### Example
+### Esempio
 
-Use the `id` returned by each request in the next one.
+Usa l'`id` restituito da ogni richiesta in quella successiva.
 
 ```bash
 curl -H "Content-Type: application/json" localhost:8080/owners \
@@ -85,41 +124,41 @@ curl -H "Content-Type: application/json" localhost:8080/vehicles \
   -d '{"licensePlate":"XY987ZW","brand":"Opel","model":"Corsa","ownerId":1}'
 
 curl -H "Content-Type: application/json" localhost:8080/visits \
-  -d '{"licensePlate":"XY987ZW","description":"Oil change"}'
+  -d '{"licensePlate":"XY987ZW","description":"Cambio olio"}'
 
 curl -X PUT -H "Content-Type: application/json" localhost:8080/visits/1/status \
   -d '{"status":"ACCEPTED"}'
 ```
 
-### Errors
+### Errori
 
-| Code | Reason |
+| Codice | Motivo |
 |---|---|
-| 400 | Missing or invalid data |
-| 404 | Owner, vehicle or visit not found |
-| 409 | Duplicate data, vehicle already in the garage or status not allowed |
+| 400 | Dati mancanti o non validi |
+| 404 | Proprietario, veicolo o lavorazione non trovati |
+| 409 | Dati già presenti, veicolo già in officina o cambio di stato non permesso |
 
-## Structure
+## Struttura
 
 ```text
 src/main/java/it/giussani/officina
-├── web           endpoints
-├── service       garage rules and Excel export
+├── web           endpoint
+├── service       regole dell'officina ed export Excel
 └── persistence
-    ├── model        tables as Java classes
-    └── repository   database queries
+    ├── model        tabelle come classi Java
+    └── repository   query sul database
 
 src/main/resources
-├── db/migration         Flyway scripts that create the tables
-└── META-INF/resources   dashboard (HTML, CSS, JavaScript)
+├── db/migration         script Flyway che creano le tabelle
+└── META-INF/resources   pagina web (HTML, CSS, JavaScript)
 ```
 
-There are three tables: `owner`, `vehicle` and `visit`. Each visit is one stay of a vehicle in the garage,
-so the visits of a vehicle are its history.
+Le tabelle sono tre: `owner`, `vehicle` e `visit`. Ogni riga di `visit` è una permanenza in officina,
+quindi le righe di un veicolo sono il suo storico.
 
-## Tests
+## Test
 
-The tests use a separate database, which is emptied at every run:
+I test usano un database separato, che viene svuotato a ogni esecuzione:
 
 ```bash
 createdb officina_test
