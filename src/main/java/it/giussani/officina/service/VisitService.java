@@ -9,11 +9,16 @@ import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @ApplicationScoped
 public class VisitService {
+
+    /** Days start and end at midnight in Italy, whatever the time zone of the server. */
+    public static final ZoneId ZONE = ZoneId.of("Europe/Rome");
 
     private final VisitRepository visitRepository;
     private final VehicleService vehicleService;
@@ -66,5 +71,20 @@ public class VisitService {
             default -> { }
         }
         return visit;
+    }
+
+    /** Every time the vehicle has been in the garage, including now. */
+    public List<Visit> findHistory(String licensePlate) {
+        return visitRepository.findHistory(vehicleService.getByLicensePlate(licensePlate));
+    }
+
+    /** Vehicles that were in the garage for at least part of the day. */
+    public List<Visit> findByDay(LocalDate day) {
+        if (day.isAfter(LocalDate.now(ZONE))) {
+            throw new ApiException(Response.Status.BAD_REQUEST, "The date cannot be in the future");
+        }
+        return visitRepository.findBetween(
+                day.atStartOfDay(ZONE).toOffsetDateTime(),
+                day.plusDays(1).atStartOfDay(ZONE).toOffsetDateTime());
     }
 }

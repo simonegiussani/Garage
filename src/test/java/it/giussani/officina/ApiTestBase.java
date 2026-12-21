@@ -18,9 +18,19 @@ abstract class ApiTestBase {
 
     @BeforeEach
     void clearDatabase() throws SQLException {
+        execute("truncate visit, vehicle, owner restart identity");
+    }
+
+    void execute(String sql) throws SQLException {
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
-            statement.execute("truncate visit, vehicle, owner restart identity");
+            statement.execute(sql);
         }
+    }
+
+    /** Inserts a finished stay directly in the database, because the API always uses the current date. */
+    void insertCollectedVisit(int vehicleId, String arrivedAt, String collectedAt) throws SQLException {
+        execute("insert into visit (vehicle_id, status, arrived_at, collected_at) values (%d, 'COLLECTED', '%s', '%s')"
+                .formatted(vehicleId, arrivedAt, collectedAt));
     }
 
     static ValidatableResponse get(String path) {

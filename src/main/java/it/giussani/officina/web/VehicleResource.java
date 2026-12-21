@@ -1,7 +1,9 @@
 package it.giussani.officina.web;
 
 import it.giussani.officina.persistence.model.Vehicle;
+import it.giussani.officina.persistence.model.Visit;
 import it.giussani.officina.service.VehicleService;
+import it.giussani.officina.service.VisitService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,6 +11,7 @@ import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;
@@ -17,9 +20,11 @@ import java.util.List;
 public class VehicleResource {
 
     private final VehicleService vehicleService;
+    private final VisitService visitService;
 
-    public VehicleResource(VehicleService vehicleService) {
+    public VehicleResource(VehicleService vehicleService, VisitService visitService) {
         this.vehicleService = vehicleService;
+        this.visitService = visitService;
     }
 
     public record NewVehicle(
@@ -39,5 +44,11 @@ public class VehicleResource {
     public Response create(@NotNull @Valid NewVehicle data) {
         Vehicle vehicle = vehicleService.create(data.licensePlate(), data.brand(), data.model(), data.ownerId());
         return Response.status(Response.Status.CREATED).entity(vehicle).build();
+    }
+
+    @GET
+    @Path("/{licensePlate}/history")
+    public List<Visit> findHistory(@PathParam("licensePlate") String licensePlate) {
+        return visitService.findHistory(licensePlate);
     }
 }
