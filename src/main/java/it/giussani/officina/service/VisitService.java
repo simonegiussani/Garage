@@ -78,6 +78,10 @@ public class VisitService {
         return visitRepository.findHistory(vehicleService.getByLicensePlate(licensePlate));
     }
 
+    public List<Visit> findToday() {
+        return findByDay(LocalDate.now(ZONE));
+    }
+
     /** Vehicles that were in the garage for at least part of the day. */
     public List<Visit> findByDay(LocalDate day) {
         if (day.isAfter(LocalDate.now(ZONE))) {
