@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Officina JKR</title>
-    <link rel="icon" href="/logo.svg">
+    <link rel="icon" href="/favicon.svg">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -13,13 +13,11 @@
     <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3.5h6v3H9zM9 14l2 2 4-4.5"/></symbol>
     <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2L15 12l-3-3z"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM10.9 13.1L20 4M16.5 7.5l3 3M13.5 10.5l2 2"/></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
 <header class="topbar wrap">
     <a class="brand" href="#home" aria-label="Officina JKR, torna alla home">
-        <img src="/logo.svg" alt="" width="42" height="42">
+        <img src="/logo.png" alt="" width="32" height="57">
         <h1>Officina JKR</h1>
     </a>
     <nav aria-label="Pagine">
@@ -28,7 +26,7 @@
         <a href="#veicoli">Veicoli</a>
         <a href="#proprietari">Proprietari</a>
     </nav>
-    <button type="button" class="primary" data-open="visit-dialog"><svg><use href="#i-plus"/></svg>Nuovo arrivo</button>
+    <button type="button" data-open="visit-dialog">Nuovo arrivo</button>
 </header>
 
 <main class="wrap">
@@ -52,7 +50,7 @@
 
         <div class="home-grid">
             <article class="panel">
-                <div class="panel-head"><h3>Da fare adesso</h3><a class="more" id="tasks-more" href="#lavagna">Apri la lavagna</a></div>
+                <div class="panel-head"><h3>Da fare adesso</h3><a class="button" id="tasks-more" href="#lavagna">Apri la lavagna</a></div>
                 <ul id="tasks" class="tasks"></ul>
             </article>
 
@@ -63,7 +61,7 @@
                     <div class="ask">
                         <input id="history-plate" name="licensePlate" list="plates" required maxlength="12" autocomplete="off" placeholder="Scrivi una targa">
                         <datalist id="plates"></datalist>
-                        <button aria-label="Mostra storico"><svg><use href="#i-send"/></svg></button>
+                        <button aria-label="Mostra storico"></button>
                     </div>
                 </form>
                 <div class="side chart">
@@ -82,7 +80,7 @@
                 <p id="list-note"></p>
             </div>
             <div class="tools">
-                <button type="button" id="now" hidden>Torna a oggi</button>
+                <button type="button" id="now" data-back hidden>Torna a oggi</button>
                 <label>Giorno <input type="date" id="day"></label>
             </div>
         </div>
@@ -133,7 +131,7 @@
     <p id="collect-text"></p>
     <div class="actions">
         <button type="button" data-close>Annulla</button>
-        <button type="button" id="collect-confirm" class="primary">Conferma ritiro</button>
+        <button type="button" id="collect-confirm">Conferma ritiro</button>
     </div>
 </dialog>
 
@@ -165,7 +163,7 @@
 
         <label>Lavoro da fare <input name="description" placeholder="Es. tagliando"></label>
         <p class="form-error" role="alert"></p>
-        <div class="actions"><button type="button" data-close>Annulla</button><button class="primary">Registra arrivo</button></div>
+        <div class="actions"><button type="button" data-close>Annulla</button><button>Registra arrivo</button></div>
     </form>
 </dialog>
 
@@ -179,7 +177,7 @@
         </div>
         <label>Proprietario <select name="ownerId" id="owner-options" required></select></label>
         <p class="form-error" role="alert"></p>
-        <div class="actions"><button type="button" data-close>Annulla</button><button class="primary">Salva veicolo</button></div>
+        <div class="actions"><button type="button" data-close>Annulla</button><button>Salva veicolo</button></div>
     </form>
 </dialog>
 
@@ -196,7 +194,7 @@
             <label>Email <input name="email" type="email" maxlength="120"></label>
         </div>
         <p class="form-error" role="alert"></p>
-        <div class="actions"><button type="button" data-close>Annulla</button><button class="primary">Salva proprietario</button></div>
+        <div class="actions"><button type="button" data-close>Annulla</button><button>Salva proprietario</button></div>
     </form>
 </dialog>
 

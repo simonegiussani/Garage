@@ -168,17 +168,37 @@ function heroNote() {
 
 function stat(status) {
     const inStatus = withStatus(status);
+    // visits are sorted by arrival, so the first one has been here the longest
+    const oldest = inStatus[0];
     const link = element("a", undefined, "stat");
     link.href = "#lavagna";
     link.dataset.status = status;
-    const text = element("span", STATUS[status].plural);
-    text.append(element("strong", inStatus.length));
-    const badge = element("i");
-    badge.append(icon(STATUS[status].icon));
-    // visits are sorted by arrival, so the first one has been here the longest
-    const oldest = inStatus[0];
-    link.append(group(text, badge), element("small", oldest ? `Da più tempo: ${oldest.vehicle.model}, ${daysAgo(oldest.arrivedAt)}` : "Nessun veicolo"));
+    if (!oldest) link.dataset.empty = "";
+
+    const symbol = element("i");
+    symbol.append(icon(STATUS[status].icon));
+    link.append(symbol,
+        group(element("b", STATUS[status].plural),
+            element("small", oldest ? `Da più tempo: ${carName(oldest.vehicle)}, ${daysAgo(oldest.arrivedAt)}` : "Nessun veicolo")),
+        element("strong", inStatus.length), element("span", "Vedi auto", "button"));
+    link.onclick = event => {
+        event.preventDefault();
+        run(() => showColumn(status));
+    };
     return link;
+}
+
+/** Opens the board as it is now and highlights the column of the status. */
+async function showColumn(status) {
+    byId("day").value = "";
+    await loadBoard();
+    const opened = new Promise(resolve => addEventListener("hashchange", resolve, {once: true}));
+    location.hash = "lavagna";
+    await opened;
+    const node = byId("board").querySelector(`[data-status="${status}"]`);
+    node.scrollIntoView({block: "nearest"});
+    node.classList.add("highlight");
+    setTimeout(() => node.classList.remove("highlight"), 2500);
 }
 
 function taskRow(visit) {
@@ -189,7 +209,7 @@ function taskRow(visit) {
     item.append(plateButton(vehicle),
         group(element("strong", carName(vehicle)), element("small", owner.phone ? `${ownerName(owner)}, ${owner.phone}` : ownerName(owner))),
         group(element("span", STATUS[visit.status].label, "state"), element("small", `${visit.description ?? "Lavoro non indicato"}, ${daysAgo(visit.arrivedAt)}`)),
-        nextButton(visit, "dark"));
+        nextButton(visit));
     return item;
 }
 
@@ -201,10 +221,10 @@ function plateButton(vehicle) {
     return plate;
 }
 
-/** Button that moves the visit to the next status; collection is highlighted and asks for confirmation. */
-function nextButton(visit, collectClass) {
+/** Button that moves the visit to the next status; collection asks for confirmation. */
+function nextButton(visit) {
     const {next, action} = STATUS[visit.status];
-    const button = element("button", action, next === "COLLECTED" ? collectClass : "");
+    const button = element("button", action);
     button.type = "button";
     button.onclick = () => next === "COLLECTED" ? askCollection(visit) : changeStatus(visit, next, button);
     return button;
@@ -293,10 +313,11 @@ function card(visit, canChange) {
 }
 
 function moves(visit) {
-    const node = group(nextButton(visit, "primary"));
+    const node = group(nextButton(visit));
     node.className = "moves";
     if (canGoBack(visit)) {
-        const back = element("button", "Rimetti in accettazione", "back");
+        const back = element("button", "Rimetti in accettazione");
+        back.dataset.back = "";
         back.type = "button";
         back.onclick = () => changeStatus(visit, "ACCEPTED", back);
         node.append(back);
@@ -485,7 +506,7 @@ document.querySelectorAll("[data-close]").forEach(button => button.onclick = () 
 document.querySelectorAll("dialog form").forEach(form => form.onsubmit = async event => {
     event.preventDefault();
     const error = form.querySelector(".form-error");
-    const submit = form.querySelector(".primary");
+    const submit = form.querySelector("button:not([type=button])");
     // empty optional fields are not sent
     const data = Object.fromEntries([...new FormData(form)].filter(([, value]) => value.trim() !== ""));
     error.textContent = "";

@@ -13,6 +13,7 @@ class HomePageTest extends ApiTestBase {
         get("/").statusCode(200).contentType("text/html").body(containsString("<h1>Officina JKR</h1>"));
         get("/css/style.css").statusCode(200);
         get("/js/app.js").statusCode(200);
-        get("/logo.svg").statusCode(200);
+        get("/logo.png").statusCode(200);
+        get("/favicon.svg").statusCode(200);
     }
 }
