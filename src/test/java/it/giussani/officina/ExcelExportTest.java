@@ -34,12 +34,12 @@ class ExcelExportTest extends ApiTestBase {
         try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(file))) {
             Sheet sheet = workbook.getSheetAt(0);
             assertEquals(1, sheet.getLastRowNum());
-            assertEquals("License plate", sheet.getRow(0).getCell(0).getStringCellValue());
+            assertEquals("Targa", sheet.getRow(0).getCell(0).getStringCellValue());
 
             Row row = sheet.getRow(1);
             assertEquals("AB123CD", row.getCell(0).getStringCellValue());
             assertEquals("Mario Rossi", row.getCell(3).getStringCellValue());
-            assertEquals("ARRIVED", row.getCell(6).getStringCellValue());
+            assertEquals("Arrivato", row.getCell(6).getStringCellValue());
             assertNotNull(row.getCell(7).getLocalDateTimeCellValue());
             assertNull(row.getCell(10));
         }

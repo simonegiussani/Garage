@@ -3,6 +3,7 @@ package it.giussani.officina.service;
 import it.giussani.officina.persistence.model.Owner;
 import it.giussani.officina.persistence.model.Vehicle;
 import it.giussani.officina.persistence.model.Visit;
+import it.giussani.officina.persistence.model.VisitStatus;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -22,8 +23,8 @@ import java.util.List;
 public class ExcelService {
 
     private static final String[] HEADERS = {
-            "License plate", "Brand", "Model", "Owner", "Tax code", "Phone",
-            "Status", "Arrived at", "Started at", "Finished at", "Collected at"
+            "Targa", "Marca", "Modello", "Proprietario", "Codice fiscale", "Telefono",
+            "Stato", "Data arrivo", "Inizio lavorazione", "Fine lavorazione", "Data ritiro"
     };
 
     private static final int COLUMN_WIDTH = 20 * 256; // 20 characters
@@ -31,7 +32,7 @@ public class ExcelService {
     /** Creates an Excel file with one row for each visit. */
     public byte[] export(List<Visit> visits) {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream file = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet("Vehicles");
+            Sheet sheet = workbook.createSheet("Veicoli");
             writeHeader(workbook, sheet);
 
             CellStyle dateStyle = workbook.createCellStyle();
@@ -73,11 +74,22 @@ public class ExcelService {
         row.createCell(3).setCellValue(owner.getFirstName() + " " + owner.getLastName());
         row.createCell(4).setCellValue(owner.getTaxCode());
         row.createCell(5).setCellValue(owner.getPhone());
-        row.createCell(6).setCellValue(visit.getStatus().name());
+        row.createCell(6).setCellValue(statusLabel(visit.getStatus()));
         writeDate(row, 7, visit.getArrivedAt(), dateStyle);
         writeDate(row, 8, visit.getStartedAt(), dateStyle);
         writeDate(row, 9, visit.getFinishedAt(), dateStyle);
         writeDate(row, 10, visit.getCollectedAt(), dateStyle);
+    }
+
+    /** The file is for the garage staff, so it is in Italian like the dashboard. */
+    private static String statusLabel(VisitStatus status) {
+        return switch (status) {
+            case ARRIVED -> "Arrivato";
+            case ACCEPTED -> "Accettato";
+            case IN_PROGRESS -> "In lavorazione";
+            case READY -> "Pronto";
+            case COLLECTED -> "Ritirato";
+        };
     }
 
     /** Excel has no time zones, so dates are written in Italian time. */

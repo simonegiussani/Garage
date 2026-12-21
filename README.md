@@ -1,7 +1,8 @@
-# Officina
+# Officina JKR
 
 REST API built with Quarkus to manage the vehicles in a repair garage: which vehicles are present,
 the status of their repair, the history of each vehicle and an Excel export.
+A simple web dashboard uses the API from the browser.
 
 ## Technologies
 
@@ -15,7 +16,7 @@ Only Docker is required. This command builds the application and starts it with 
 docker compose up --build
 ```
 
-The API is available at <http://localhost:8080>. The tables are created automatically.
+Open the dashboard at <http://localhost:8080>. The tables are created automatically.
 
 To load some sample data, run this once in another terminal:
 
@@ -33,6 +34,15 @@ You need Java 21 or later and PostgreSQL.
 2. Copy `.env.example` to `.env` and enter your PostgreSQL user and password.
 3. Start the application: `./mvnw quarkus:dev`
 4. Optionally load the sample data: `psql -d officina -f sample-data.sql`
+5. Open the dashboard at <http://localhost:8080>
+
+## Dashboard
+
+The home page shows how many vehicles are in each status, what to do next for each of them, the last 7 days,
+the history of a vehicle and a link to the Excel file. The board has one column for each
+status, now or on a chosen day. Two more pages list vehicles and owners. It also has forms to add owners, vehicles and arrivals, and each vehicle can be moved to
+another status with its button or by dragging it to another column. The page is in Italian, while the API is in
+English. It is plain HTML, CSS and JavaScript and only calls the API described below.
 
 ## API
 
@@ -48,11 +58,12 @@ You need Java 21 or later and PostgreSQL.
 | PUT | `/visits/{id}/status` | Move a visit to the next status |
 
 A day includes the vehicles that arrived or were collected during that day, in Italian time.
-Dates in JSON are in UTC, dates in the Excel file are in Italian time.
+Dates in JSON are in UTC, the Excel file is in Italian and uses Italian time.
 
 ### Status
 
-A visit goes through these statuses, one at a time and in this order:
+A visit goes through these statuses, one at a time and in this order. Until the vehicle is collected,
+a visit that is `IN_PROGRESS` or `READY` can go back to `ACCEPTED`, which clears its start and finish dates.
 
 | Status | Meaning | Date saved |
 |---|---|---|
@@ -98,7 +109,9 @@ src/main/java/it/giussani/officina
     ├── model        tables as Java classes
     └── repository   database queries
 
-src/main/resources/db/migration   Flyway scripts that create the tables
+src/main/resources
+├── db/migration         Flyway scripts that create the tables
+└── META-INF/resources   dashboard (HTML, CSS, JavaScript)
 ```
 
 There are three tables: `owner`, `vehicle` and `visit`. Each visit is one stay of a vehicle in the garage,

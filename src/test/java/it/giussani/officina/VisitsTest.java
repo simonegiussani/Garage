@@ -52,6 +52,24 @@ class VisitsTest extends ApiTestBase {
     }
 
     @Test
+    void vehicleCanGoBackToAcceptedUntilItIsCollected() {
+        registerVisit().statusCode(201);
+        changeStatus("ACCEPTED").statusCode(200);
+        changeStatus("IN_PROGRESS").statusCode(200);
+        changeStatus("ACCEPTED").statusCode(200).body("startedAt", nullValue());
+
+        changeStatus("IN_PROGRESS").statusCode(200);
+        changeStatus("READY").statusCode(200);
+        changeStatus("ACCEPTED").statusCode(200)
+                .body("status", is("ACCEPTED")).body("startedAt", nullValue()).body("finishedAt", nullValue());
+
+        for (String status : new String[]{"IN_PROGRESS", "READY", "COLLECTED"}) {
+            changeStatus(status).statusCode(200);
+        }
+        changeStatus("ACCEPTED").statusCode(409);
+    }
+
+    @Test
     void rejectsInvalidRequests() {
         post("/visits", Map.of("licensePlate", "ZZ999ZZ")).statusCode(404);
         registerVisit().statusCode(201);

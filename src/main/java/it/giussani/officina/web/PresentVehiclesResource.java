@@ -42,7 +42,7 @@ public class PresentVehiclesResource {
     @Path("/excel")
     @Produces(EXCEL)
     public Response exportToday() {
-        String fileName = "vehicles-" + LocalDate.now(VisitService.ZONE) + ".xlsx";
+        String fileName = "veicoli-" + LocalDate.now(VisitService.ZONE) + ".xlsx";
         return Response.ok(excelService.export(visitService.findToday()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                 .build();

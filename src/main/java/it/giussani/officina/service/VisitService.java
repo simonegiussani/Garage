@@ -50,14 +50,14 @@ public class VisitService {
         return visit;
     }
 
-    /** Moves to the next status and saves the start, finish or collection date. */
+    /** Changes the status and saves the start, finish or collection date. Going back to ACCEPTED clears the work dates. */
     @Transactional
     public Visit changeStatus(Long id, VisitStatus newStatus) {
         Visit visit = visitRepository.findById(id, LockModeType.PESSIMISTIC_WRITE);
         if (visit == null) {
             throw new ApiException(Response.Status.NOT_FOUND, "Visit not found");
         }
-        if (!visit.getStatus().precedes(newStatus)) {
+        if (!visit.getStatus().canMoveTo(newStatus)) {
             throw new ApiException(Response.Status.CONFLICT,
                     "Cannot move from " + visit.getStatus() + " to " + newStatus);
         }
@@ -65,6 +65,10 @@ public class VisitService {
         visit.setStatus(newStatus);
         OffsetDateTime now = OffsetDateTime.now();
         switch (newStatus) {
+            case ACCEPTED -> {
+                visit.setStartedAt(null);
+                visit.setFinishedAt(null);
+            }
             case IN_PROGRESS -> visit.setStartedAt(now);
             case READY -> visit.setFinishedAt(now);
             case COLLECTED -> visit.setCollectedAt(now);

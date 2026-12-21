@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <!-- A hexagonal nut with the J of JKR -->
+    <rect width="48" height="48" rx="12" fill="#e60f14"/>
+    <path d="M40 24l-8 13.9H16L8 24l8-13.9h16z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M22 16H29.5V26.5a5.5 5.5 0 0 1-11 0" fill="none" stroke="#161618" stroke-width="5.5" stroke-linejoin="round"/>
+</svg>
