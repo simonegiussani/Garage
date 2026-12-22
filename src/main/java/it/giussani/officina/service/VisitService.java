@@ -95,6 +95,9 @@ public class VisitService {
         if (day.isAfter(LocalDate.now(ZONE))) {
             return Result.error(ErrorType.INVALID, "The date cannot be in the future");
         }
+        if (day.getYear() < 0) {
+            return Result.error(ErrorType.INVALID, "Invalid date, use yyyy-MM-dd");
+        }
         return Result.success(findDuring(day));
     }
 

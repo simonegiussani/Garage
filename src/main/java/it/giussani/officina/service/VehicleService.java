@@ -51,8 +51,8 @@ public class VehicleService {
         return Result.success(vehicle);
     }
 
-    /** License plates are stored in upper case and without spaces. */
+    /** License plates are stored in upper case and without spaces or invisible \0 characters. */
     private static String normalizePlate(String licensePlate) {
-        return licensePlate.replace(" ", "").toUpperCase();
+        return licensePlate.replace(" ", "").replace("\0", "").toUpperCase();
     }
 }

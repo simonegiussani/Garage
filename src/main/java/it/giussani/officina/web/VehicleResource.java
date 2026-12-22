@@ -2,6 +2,7 @@ package it.giussani.officina.web;
 
 import it.giussani.officina.persistence.model.Vehicle;
 import it.giussani.officina.persistence.model.Visit;
+import it.giussani.officina.service.ErrorType;
 import it.giussani.officina.service.Result;
 import it.giussani.officina.service.VehicleService;
 import it.giussani.officina.service.VisitService;
@@ -17,6 +18,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import org.hibernate.exception.ConstraintViolationException;
 
 import java.util.List;
 
@@ -45,8 +47,13 @@ public class VehicleResource {
 
     @POST
     public Response create(@NotNull @Valid NewVehicleRequest data) {
-        Result<Vehicle> result = vehicleService.create(
-                data.licensePlate(), data.brand(), data.model(), data.ownerId());
+        Result<Vehicle> result;
+        try {
+            result = vehicleService.create(data.licensePlate(), data.brand(), data.model(), data.ownerId());
+        } catch (ConstraintViolationException e) {
+            // two equal requests at the same time: the database refuses the second one
+            return errorMapper.toResponse(ErrorType.CONFLICT, "License plate already registered");
+        }
         if (!result.ok()) {
             return errorMapper.toResponse(result);
         }

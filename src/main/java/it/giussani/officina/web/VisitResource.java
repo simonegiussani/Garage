@@ -1,6 +1,7 @@
 package it.giussani.officina.web;
 
 import it.giussani.officina.persistence.model.Visit;
+import it.giussani.officina.service.ErrorType;
 import it.giussani.officina.service.Result;
 import it.giussani.officina.service.VisitService;
 import it.giussani.officina.web.mapper.ErrorMapper;
@@ -14,6 +15,7 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
+import org.hibernate.exception.ConstraintViolationException;
 
 @Path("/visits")
 public class VisitResource {
@@ -30,7 +32,13 @@ public class VisitResource {
 
     @POST
     public Response register(@NotNull @Valid NewVisitRequest data) {
-        Result<Visit> result = visitService.register(data.licensePlate(), data.description());
+        Result<Visit> result;
+        try {
+            result = visitService.register(data.licensePlate(), data.description());
+        } catch (ConstraintViolationException e) {
+            // two equal requests at the same time: the database refuses the second one
+            return errorMapper.toResponse(ErrorType.CONFLICT, "The vehicle is already in the garage");
+        }
         if (!result.ok()) {
             return errorMapper.toResponse(result);
         }

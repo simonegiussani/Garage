@@ -45,5 +45,6 @@ class VehiclesByDayTest extends ApiTestBase {
     void rejectsInvalidAndFutureDates() {
         get("/vehicles/present?date=10-03-2026").statusCode(400);
         get("/vehicles/present?date=2999-01-01").statusCode(400);
+        get("/vehicles/present?date=-9999-01-01").statusCode(400);
     }
 }

@@ -43,6 +43,16 @@ class OwnersVehiclesTest extends ApiTestBase {
     }
 
     @Test
+    void rejectsTextsTheDatabaseCannotStore() {
+        post("/owners", Map.of("taxCode", TAX_CODE, "firstName", "Ma\0rio", "lastName", "Rossi")).statusCode(400);
+        createOwner(TAX_CODE).statusCode(201);
+        post("/vehicles", Map.of("licensePlate", "AB123CD", "brand", "Fi\0at", "model", "Panda", "ownerId", 1)).statusCode(400);
+        createVehicle("AB123CD", 1).statusCode(201);
+        post("/visits", Map.of("licensePlate", "AB123CD", "description", "Oil\0")).statusCode(400);
+        get("/vehicles/ZZ%00/history").statusCode(404);
+    }
+
+    @Test
     void removesSpacesAroundNames() {
         post("/owners", Map.of("taxCode", TAX_CODE, "firstName", "  Mario ", "lastName", " Rossi  "))
                 .statusCode(201).body("firstName", is("Mario")).body("lastName", is("Rossi"));
