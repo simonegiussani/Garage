@@ -48,8 +48,8 @@ public class VehicleService {
 
         Vehicle vehicle = new Vehicle();
         vehicle.setLicensePlate(normalizedPlate);
-        vehicle.setBrand(brand);
-        vehicle.setModel(model);
+        vehicle.setBrand(brand.strip());
+        vehicle.setModel(model.strip());
         vehicle.setOwner(owner);
 
         vehicleRepository.persist(vehicle);

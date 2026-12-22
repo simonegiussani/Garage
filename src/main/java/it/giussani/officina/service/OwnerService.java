@@ -31,8 +31,8 @@ public class OwnerService {
 
         Owner owner = new Owner();
         owner.setTaxCode(normalizedTaxCode);
-        owner.setFirstName(firstName);
-        owner.setLastName(lastName);
+        owner.setFirstName(firstName.strip());
+        owner.setLastName(lastName.strip());
         owner.setPhone(phone);
         owner.setEmail(email);
 

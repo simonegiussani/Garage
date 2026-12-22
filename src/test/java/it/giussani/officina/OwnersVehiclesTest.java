@@ -3,6 +3,8 @@ package it.giussani.officina;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
 
@@ -30,5 +32,19 @@ class OwnersVehiclesTest extends ApiTestBase {
         createVehicle("ab123cd", 1).statusCode(409);
         createVehicle("", 1).statusCode(400);
         createVehicle("EF456GH", 99).statusCode(404);
+    }
+
+    @Test
+    void acceptsOnlyLettersDigitsAndSpacesInLicensePlates() {
+        createOwner(TAX_CODE).statusCode(201);
+        createVehicle("AB/12?#", 1).statusCode(400);
+        createVehicle("AB\t123CD", 1).statusCode(400);
+        createVehicle("ab 123 cd", 1).statusCode(201).body("licensePlate", is("AB123CD"));
+    }
+
+    @Test
+    void removesSpacesAroundNames() {
+        post("/owners", Map.of("taxCode", TAX_CODE, "firstName", "  Mario ", "lastName", " Rossi  "))
+                .statusCode(201).body("firstName", is("Mario")).body("lastName", is("Rossi"));
     }
 }

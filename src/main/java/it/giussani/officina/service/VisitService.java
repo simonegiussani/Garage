@@ -43,7 +43,7 @@ public class VisitService {
         Visit visit = new Visit();
         visit.setVehicle(vehicle);
         visit.setStatus(VisitStatus.ARRIVED);
-        visit.setDescription(description);
+        visit.setDescription(description == null || description.isBlank() ? null : description.strip());
         visit.setArrivedAt(OffsetDateTime.now());
 
         visitRepository.persist(visit);

@@ -6,6 +6,7 @@ import it.giussani.officina.service.VisitService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -21,7 +22,7 @@ public class VisitResource {
         this.visitService = visitService;
     }
 
-    public record NewVisit(@NotBlank String licensePlate, String description) {
+    public record NewVisit(@NotBlank String licensePlate, @Size(max = 500) String description) {
     }
 
     public record StatusChange(@NotNull VisitStatus status) {

@@ -7,6 +7,7 @@ import it.giussani.officina.service.VisitService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -28,7 +29,8 @@ public class VehicleResource {
     }
 
     public record NewVehicle(
-            @NotBlank @Size(max = 10) String licensePlate,
+            @NotBlank @Size(max = 10)
+            @Pattern(regexp = "[A-Za-z0-9 ]*", message = "must have only letters, digits and spaces") String licensePlate,
             @NotBlank @Size(max = 50) String brand,
             @NotBlank @Size(max = 50) String model,
             @NotNull Long ownerId
