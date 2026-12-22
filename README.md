@@ -143,6 +143,8 @@ curl -X PUT -H "Content-Type: application/json" localhost:8080/visits/1/status \
 ```text
 src/main/java/it/giussani/officina
 ├── web           endpoint
+│   ├── model        dati ricevuti (Request) e restituiti (DTO)
+│   └── mapper       da classi del database a DTO, da errori a risposte HTTP
 ├── service       regole dell'officina ed export Excel
 └── persistence
     ├── model        tabelle come classi Java
@@ -152,6 +154,9 @@ src/main/resources
 ├── db/migration         script Flyway che creano le tabelle
 └── META-INF/resources   pagina web (HTML, CSS, JavaScript)
 ```
+
+Ogni richiesta passa da `web` a `service` a `persistence`. Quando un'operazione può fallire, il service
+restituisce un `Result`: contiene i dati se è andata bene, altrimenti il tipo di errore e il messaggio.
 
 Le tabelle sono tre: `owner`, `vehicle` e `visit`. Ogni riga di `visit` è una permanenza in officina,
 quindi le righe di un veicolo sono il suo storico.

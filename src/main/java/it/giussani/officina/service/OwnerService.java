@@ -5,7 +5,6 @@ import it.giussani.officina.persistence.model.Owner;
 import it.giussani.officina.persistence.repository.OwnerRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 
@@ -23,10 +22,10 @@ public class OwnerService {
     }
 
     @Transactional
-    public Owner create(String taxCode, String firstName, String lastName, String phone, String email) {
+    public Result<Owner> create(String taxCode, String firstName, String lastName, String phone, String email) {
         String normalizedTaxCode = taxCode.toUpperCase();
         if (ownerRepository.findByTaxCode(normalizedTaxCode) != null) {
-            throw new ApiException(Response.Status.CONFLICT, "Tax code already registered");
+            return Result.error(ErrorType.CONFLICT, "Tax code already registered");
         }
 
         Owner owner = new Owner();
@@ -37,6 +36,6 @@ public class OwnerService {
         owner.setEmail(email);
 
         ownerRepository.persist(owner);
-        return owner;
+        return Result.success(owner);
     }
 }

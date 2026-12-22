@@ -7,7 +7,6 @@ import it.giussani.officina.persistence.repository.OwnerRepository;
 import it.giussani.officina.persistence.repository.VehicleRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 
@@ -26,24 +25,20 @@ public class VehicleService {
         return vehicleRepository.listAll(Sort.by("licensePlate"));
     }
 
-    /** Returns the vehicle with this license plate, or a 404 error. */
-    public Vehicle getByLicensePlate(String licensePlate) {
-        Vehicle vehicle = vehicleRepository.findByLicensePlate(normalizePlate(licensePlate));
-        if (vehicle == null) {
-            throw new ApiException(Response.Status.NOT_FOUND, "Vehicle not found");
-        }
-        return vehicle;
+    /** Returns the vehicle with this license plate, or null if it is not registered. */
+    public Vehicle findByLicensePlate(String licensePlate) {
+        return vehicleRepository.findByLicensePlate(normalizePlate(licensePlate));
     }
 
     @Transactional
-    public Vehicle create(String licensePlate, String brand, String model, Long ownerId) {
+    public Result<Vehicle> create(String licensePlate, String brand, String model, Long ownerId) {
         String normalizedPlate = normalizePlate(licensePlate);
         if (vehicleRepository.findByLicensePlate(normalizedPlate) != null) {
-            throw new ApiException(Response.Status.CONFLICT, "License plate already registered");
+            return Result.error(ErrorType.CONFLICT, "License plate already registered");
         }
         Owner owner = ownerRepository.findById(ownerId);
         if (owner == null) {
-            throw new ApiException(Response.Status.NOT_FOUND, "Owner not found");
+            return Result.error(ErrorType.NOT_FOUND, "Owner not found");
         }
 
         Vehicle vehicle = new Vehicle();
@@ -53,7 +48,7 @@ public class VehicleService {
         vehicle.setOwner(owner);
 
         vehicleRepository.persist(vehicle);
-        return vehicle;
+        return Result.success(vehicle);
     }
 
     /** License plates are stored in upper case and without spaces. */

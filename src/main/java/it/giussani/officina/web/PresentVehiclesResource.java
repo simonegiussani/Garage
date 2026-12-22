@@ -1,9 +1,12 @@
 package it.giussani.officina.web;
 
 import it.giussani.officina.persistence.model.Visit;
-import it.giussani.officina.service.ApiException;
+import it.giussani.officina.service.ErrorType;
 import it.giussani.officina.service.ExcelService;
+import it.giussani.officina.service.Result;
 import it.giussani.officina.service.VisitService;
+import it.giussani.officina.web.mapper.ErrorMapper;
+import it.giussani.officina.web.mapper.VisitMapper;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -22,19 +25,36 @@ public class PresentVehiclesResource {
 
     private final VisitService visitService;
     private final ExcelService excelService;
+    private final VisitMapper visitMapper;
+    private final ErrorMapper errorMapper;
 
-    public PresentVehiclesResource(VisitService visitService, ExcelService excelService) {
+    public PresentVehiclesResource(VisitService visitService, ExcelService excelService,
+                                   VisitMapper visitMapper, ErrorMapper errorMapper) {
         this.visitService = visitService;
         this.excelService = excelService;
+        this.visitMapper = visitMapper;
+        this.errorMapper = errorMapper;
     }
 
     /** Vehicles in the garage right now or, with ?date=yyyy-MM-dd, on that day. */
     @GET
-    public List<Visit> findPresent(@QueryParam("date") String date) {
+    public Response findPresent(@QueryParam("date") String date) {
         if (date == null) {
-            return visitService.findPresent();
+            return Response.ok(visitMapper.toDTOList(visitService.findPresent())).build();
         }
-        return visitService.findByDay(parseDate(date));
+
+        LocalDate day;
+        try {
+            day = LocalDate.parse(date);
+        } catch (DateTimeParseException e) {
+            return errorMapper.toResponse(ErrorType.INVALID, "Invalid date, use yyyy-MM-dd");
+        }
+
+        Result<List<Visit>> result = visitService.findByDay(day);
+        if (!result.ok()) {
+            return errorMapper.toResponse(result);
+        }
+        return Response.ok(visitMapper.toDTOList(result.data())).build();
     }
 
     /** Excel file with the vehicles in the garage today, including those collected during the day. */
@@ -46,13 +66,5 @@ public class PresentVehiclesResource {
         return Response.ok(excelService.export(visitService.findToday()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                 .build();
-    }
-
-    private static LocalDate parseDate(String date) {
-        try {
-            return LocalDate.parse(date);
-        } catch (DateTimeParseException e) {
-            throw new ApiException(Response.Status.BAD_REQUEST, "Invalid date, use yyyy-MM-dd");
-        }
     }
 }

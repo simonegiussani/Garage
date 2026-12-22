@@ -1,6 +1,9 @@
 package it.giussani.officina.web;
 
-import it.giussani.officina.service.ApiException;
+import it.giussani.officina.service.ErrorType;
+import it.giussani.officina.web.mapper.ErrorMapper;
+import it.giussani.officina.web.model.ErrorDTO;
+import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
@@ -24,13 +27,19 @@ public class DuplicateDataMapper implements ExceptionMapper<ConstraintViolationE
             "visit_one_open_per_vehicle", "The vehicle is already in the garage"
     );
 
+    private final ErrorMapper errorMapper;
+
+    public DuplicateDataMapper(ErrorMapper errorMapper) {
+        this.errorMapper = errorMapper;
+    }
+
     @Override
     public Response toResponse(ConstraintViolationException exception) {
         String constraint = String.valueOf(exception.getConstraintName());
         if (MESSAGES.containsKey(constraint)) {
-            return new ApiException(Response.Status.CONFLICT, MESSAGES.get(constraint)).getResponse();
+            return errorMapper.toResponse(ErrorType.CONFLICT, MESSAGES.get(constraint));
         }
         LOG.error("Data refused by the database", exception);
-        return new ApiException(Response.Status.INTERNAL_SERVER_ERROR, "Unexpected error").getResponse();
+        return Response.serverError().type(MediaType.APPLICATION_JSON).entity(new ErrorDTO("Unexpected error")).build();
     }
 }

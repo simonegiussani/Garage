@@ -7,7 +7,6 @@ import it.giussani.officina.persistence.repository.VisitRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -34,10 +33,13 @@ public class VisitService {
 
     /** Registers the arrival of a vehicle in the garage. */
     @Transactional
-    public Visit register(String licensePlate, String description) {
-        Vehicle vehicle = vehicleService.getByLicensePlate(licensePlate);
+    public Result<Visit> register(String licensePlate, String description) {
+        Vehicle vehicle = vehicleService.findByLicensePlate(licensePlate);
+        if (vehicle == null) {
+            return Result.error(ErrorType.NOT_FOUND, "Vehicle not found");
+        }
         if (visitRepository.isInGarage(vehicle)) {
-            throw new ApiException(Response.Status.CONFLICT, "The vehicle is already in the garage");
+            return Result.error(ErrorType.CONFLICT, "The vehicle is already in the garage");
         }
 
         Visit visit = new Visit();
@@ -47,18 +49,18 @@ public class VisitService {
         visit.setArrivedAt(OffsetDateTime.now());
 
         visitRepository.persist(visit);
-        return visit;
+        return Result.success(visit);
     }
 
     /** Changes the status and saves the start, finish or collection date. Going back to ACCEPTED clears the work dates. */
     @Transactional
-    public Visit changeStatus(Long id, VisitStatus newStatus) {
+    public Result<Visit> changeStatus(Long id, VisitStatus newStatus) {
         Visit visit = visitRepository.findById(id, LockModeType.PESSIMISTIC_WRITE);
         if (visit == null) {
-            throw new ApiException(Response.Status.NOT_FOUND, "Visit not found");
+            return Result.error(ErrorType.NOT_FOUND, "Visit not found");
         }
         if (!visit.getStatus().canMoveTo(newStatus)) {
-            throw new ApiException(Response.Status.CONFLICT,
+            return Result.error(ErrorType.CONFLICT,
                     "Cannot move from " + visit.getStatus() + " to " + newStatus);
         }
 
@@ -74,23 +76,31 @@ public class VisitService {
             case COLLECTED -> visit.setCollectedAt(now);
             default -> { }
         }
-        return visit;
+        return Result.success(visit);
     }
 
     /** Every time the vehicle has been in the garage, including now. */
-    public List<Visit> findHistory(String licensePlate) {
-        return visitRepository.findHistory(vehicleService.getByLicensePlate(licensePlate));
+    public Result<List<Visit>> findHistory(String licensePlate) {
+        Vehicle vehicle = vehicleService.findByLicensePlate(licensePlate);
+        if (vehicle == null) {
+            return Result.error(ErrorType.NOT_FOUND, "Vehicle not found");
+        }
+        return Result.success(visitRepository.findHistory(vehicle));
     }
 
     public List<Visit> findToday() {
-        return findByDay(LocalDate.now(ZONE));
+        return findDuring(LocalDate.now(ZONE));
+    }
+
+    public Result<List<Visit>> findByDay(LocalDate day) {
+        if (day.isAfter(LocalDate.now(ZONE))) {
+            return Result.error(ErrorType.INVALID, "The date cannot be in the future");
+        }
+        return Result.success(findDuring(day));
     }
 
     /** Vehicles that were in the garage for at least part of the day. */
-    public List<Visit> findByDay(LocalDate day) {
-        if (day.isAfter(LocalDate.now(ZONE))) {
-            throw new ApiException(Response.Status.BAD_REQUEST, "The date cannot be in the future");
-        }
+    private List<Visit> findDuring(LocalDate day) {
         return visitRepository.findBetween(
                 day.atStartOfDay(ZONE).toOffsetDateTime(),
                 day.plusDays(1).atStartOfDay(ZONE).toOffsetDateTime());
