@@ -5,7 +5,6 @@ import it.giussani.officina.persistence.model.Visit;
 import it.giussani.officina.persistence.model.VisitStatus;
 import it.giussani.officina.persistence.repository.VisitRepository;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 
 import java.time.LocalDate;
@@ -55,7 +54,7 @@ public class VisitService {
     /** Changes the status and saves the start, finish or collection date. Going back to ACCEPTED clears the work dates. */
     @Transactional
     public Result<Visit> changeStatus(Long id, VisitStatus newStatus) {
-        Visit visit = visitRepository.findById(id, LockModeType.PESSIMISTIC_WRITE);
+        Visit visit = visitRepository.findById(id);
         if (visit == null) {
             return Result.error(ErrorType.NOT_FOUND, "Visit not found");
         }
