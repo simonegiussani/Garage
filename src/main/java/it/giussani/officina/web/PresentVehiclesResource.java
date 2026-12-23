@@ -15,13 +15,16 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Locale;
 
 @Path("/vehicles/present")
 public class PresentVehiclesResource {
 
     private static final String EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static final DateTimeFormatter ITALIAN_DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN);
 
     private final VisitService visitService;
     private final ExcelService excelService;
@@ -62,7 +65,8 @@ public class PresentVehiclesResource {
     @Path("/excel")
     @Produces(EXCEL)
     public Response exportToday() {
-        String fileName = "veicoli-" + LocalDate.now(VisitService.ZONE) + ".xlsx";
+        String today = LocalDate.now(VisitService.ZONE).format(ITALIAN_DAY);
+        String fileName = "Officina JKR - Auto in officina il " + today + ".xlsx";
         return Response.ok(excelService.export(visitService.findToday()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                 .build();

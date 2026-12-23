@@ -7,8 +7,7 @@
     --muted: #64646c;
     --line: #e6e6ea;
     --button: #21232e;
-    --button-light: #f4f4f6;
-    --button-text: #4b4f5e;
+    --accent: #1c43c4;
     --plate-blue: #1b4fa3;
     --danger: #b3261e;
     --radius: 18px;
@@ -42,53 +41,78 @@ input, select {
     color: var(--ink);
 }
 
-/* every button and every link that looks like one: a single style for the whole site,
-   light at rest and in full color only under the mouse or with the keyboard focus */
+/* buttons have three styles for the whole site:
+   1. .primary, full and dark like the current page in the top bar, for the actions
+   2. .outline, white with a dark border, for the board and the download
+   3. all the others, only underlined text with an arrow, for what opens, shows, goes back or cancels
+   .step is a .primary with the arrow on the right: it moves a vehicle on
+   .go is only the arrow, in a full circle */
 button, .button {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
     gap: 9px;
     min-height: 42px;
-    padding: 5px 17px;
-    border: 1px solid transparent;
+    padding: 5px 0;
+    border: 0;
     border-radius: 21px;
-    background: var(--button-light);
-    color: var(--button-text);
+    background: none;
+    color: var(--ink);
     font: inherit;
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.2;
-    text-decoration: none;
+    text-decoration: underline 1.5px;
+    text-underline-offset: 5px;
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
     transition: background-color .15s, border-color .15s, color .15s;
 }
-button::before, .button::before {
+button::before, .button::before, .step::after {
     content: "";
     flex: none;
     width: 16px;
     height: 12px;
     background: currentColor;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 14' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 7h16M12 1.5L17.5 7 12 12.5'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: translate .15s;
 }
 /* actions that add something have a plus */
 [data-open]::before { width: 13px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M7 1.2v11.6M1.2 7h11.6'/%3E%3C/svg%3E"); }
+/* the arrow of a download goes down, on a line */
+[href$="/excel"]::before { width: 15px; height: 16px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 1.2v9.3M3 6.4l4.5 4.4L12 6.4M1.2 14.8h12.6'/%3E%3C/svg%3E"); }
+/* the search has a magnifying glass */
+.ask button::before { height: 16px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='5.3'/%3E%3Cpath d='M10.8 10.8l3.9 3.9'/%3E%3C/svg%3E"); }
 /* actions that go back have the arrow the other way */
 [data-close]::before, [data-back]::before { scale: -1 1; }
-button:focus-visible, .button:focus-visible, .stat:focus-visible .button { border-color: var(--button); background: var(--button); color: #fff; }
+.primary, .outline { padding-inline: 18px; text-decoration: none; }
+.primary { background: var(--button); color: #fff; }
+.outline { border: 1.5px solid var(--button); background: var(--surface); }
+.step::after { margin-left: auto; }
+.go { justify-content: center; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; background: var(--button); color: #fff; }
+.plate, .week button { text-decoration: none; }
 /* touch screens have no mouse, and would keep the last pressed button dark */
 @media (hover: hover) {
-    button:hover, .button:hover, .stat:hover .button { border-color: var(--button); background: var(--button); color: #fff; }
-    button:hover::before, .button:hover::before, .stat:hover .button::before { translate: 4px 0; }
-    [data-close]:hover::before, [data-back]:hover::before { translate: -4px 0; }
-    [data-open]:hover::before { translate: none; }
+    button:hover, .button:hover { color: var(--accent); }
+    .primary:hover, .outline:hover, .stat:hover .go { border-color: var(--accent); background: var(--accent); color: #fff; }
+}
+/* the arrow leaves on one side and comes back from the other, the one of the download from top to bottom */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button:hover::before, .button:hover::before, .stat:hover .go::before, .step:hover::after { animation: pass .4s ease-in-out; }
+    [href$="/excel"]:hover::before { animation-name: drop; }
+    [data-open]:hover::before, .ask button:hover::before { animation: none; }
+    @keyframes pass {
+        49% { transform: translateX(12px); opacity: 0; }
+        50% { transform: translateX(-12px); opacity: 0; }
+    }
+    @keyframes drop {
+        49% { transform: translateY(10px); opacity: 0; }
+        50% { transform: translateY(-10px); opacity: 0; }
+    }
 }
 button:disabled { opacity: .5; cursor: default; }
-/* license plates and chart bars can be clicked, but are not buttons to look at */
-.plate::before, .week button::before { content: none; }
+/* license plates and chart bars are not buttons to look at, and the steps have the arrow on the right */
+.plate::before, .week button::before, .step::before { content: none; }
 :focus-visible { outline: 3px solid #6ea8f5; outline-offset: 2px; }
 
 /* top bar */
@@ -107,9 +131,10 @@ main { padding-block: 28px 48px; }
 .heading { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
 .heading h2 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
 .heading p { color: var(--muted); }
-.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
 .tools label { font-weight: 600; }
-.tools input { margin-left: 6px; border-color: transparent; }
+.tools input { margin-left: 6px; border-color: transparent; border-radius: 21px; }
+.tools label, #day { cursor: pointer; }
 
 /* one color for each status */
 [data-status="ARRIVED"] { --stage: #161618; }
@@ -148,21 +173,31 @@ main { padding-block: 28px 48px; }
 .stat[data-empty] strong { color: #a2a2ab; }
 /* a light background in the color of the status, only when there are vehicles; arrived stays white,
    because its light gray would look like the background of the page */
-.stat:not([data-empty], [data-status="ARRIVED"]) { background: color-mix(in srgb, var(--stage) 13%, #fff); --button-light: rgb(255 255 255 / .75); }
+.stat:not([data-empty], [data-status="ARRIVED"]) { background: color-mix(in srgb, var(--stage) 13%, #fff); }
 .stat:focus-visible { outline-offset: -4px; border-radius: 22px; }
 
 .panel { padding: 24px 26px; border-radius: 22px; background: var(--surface); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .panel-head h3 { font-size: 23px; letter-spacing: -.01em; }
-.tasks li { display: grid; grid-template-columns: 148px minmax(0, 1.1fr) minmax(0, 1fr) 164px; gap: 20px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.tasks li { display: grid; grid-template-columns: 148px minmax(0, 1.1fr) minmax(0, 1fr) 172px; gap: 20px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--line); }
 .tasks li:last-child { padding-bottom: 0; border-bottom: 0; }
+/* the vehicles being repaired now stand out: orange background and line on the left */
+.tasks [data-status="IN_PROGRESS"] { position: relative; margin-inline: -14px; padding: 16px 14px; border-radius: 14px; background: color-mix(in srgb, var(--stage) 12%, #fff); }
+.tasks [data-status="IN_PROGRESS"]:last-child { padding-bottom: 16px; }
+.tasks [data-status="IN_PROGRESS"] + [data-status="IN_PROGRESS"] { margin-top: 6px; }
+.tasks [data-status="IN_PROGRESS"]::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: 4px; border-radius: 2px; background: var(--stage); }
+.tasks [data-status="IN_PROGRESS"], .tasks li:has(+ [data-status="IN_PROGRESS"]) { border-bottom-color: transparent; }
 .tasks strong { display: block; font-size: 17px; line-height: 1.3; font-weight: 600; }
 .tasks small { display: block; color: var(--muted); font-size: 15px; }
 .tasks .state { font-size: 15px; font-weight: 600; }
 .tasks .none { display: block; color: var(--muted); }
 
-.ask { display: flex; gap: 6px; }
-.tools .ask input { width: 235px; margin: 0; border-radius: 21px; }
+/* search of the history: the button is inside the field, and the focus line goes around both */
+.ask label { display: block; margin-bottom: 7px; font-size: 15px; font-weight: 600; }
+.ask div { display: flex; width: 340px; padding: 4px; border-radius: 25px; background: var(--surface); }
+.ask input { flex: 1; min-width: 0; min-height: 42px; padding: 0 8px 0 18px; border: 0; background: none; }
+.ask input:focus-visible { outline: none; }
+.ask div:has(input:focus-visible) { outline: 3px solid #6ea8f5; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; flex: 1; min-height: 150px; }
 .week button { display: grid; grid-template: 1fr auto / minmax(0, 1fr); align-items: stretch; gap: 7px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: rgb(255 255 255 / .8); font-size: 13px; text-align: center; }
 .week button:hover, .week button:focus-visible { background: transparent; color: #fff; }
@@ -191,7 +226,7 @@ main { padding-block: 28px 48px; }
 .card p { color: var(--muted); font-size: 15px; }
 .card .work { margin-top: 8px; color: var(--ink); }
 .moves { display: grid; gap: 8px; margin-top: 14px; }
-.moves button { white-space: normal; }
+.moves button { padding-inline: 18px; white-space: normal; }
 
 /* tables */
 .table-wrap { display: block; min-height: 0; overflow-x: auto; }
@@ -199,6 +234,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 12px 20px 12px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 500; }
 tbody tr:last-child td { padding-bottom: 0; border-bottom: 0; }
+#vehicles td:last-child { padding-right: 0; text-align: right; }
 .state { display: inline-flex; align-items: center; gap: 8px; }
 .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--stage, #d0d0d6); }
 
@@ -232,7 +268,7 @@ dialog input, dialog select { display: block; width: 100%; margin-top: 5px; font
 input[name="licensePlate"], input[name="taxCode"] { text-transform: uppercase; }
 ::placeholder { text-transform: none; color: #6f7b85; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 24px; margin-top: 24px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 #new-vehicle { margin-top: 18px; padding: 14px 16px 18px; border-radius: 14px; background: var(--soft); }
 legend { float: left; width: 100%; font-weight: 600; }
@@ -291,8 +327,8 @@ legend + * { clear: both; }
     .hero .total { margin-top: 28px; }
     .trend h3 { text-align: left; }
     .hero .total { font-size: 46px; }
-    .tools .ask { width: 100%; }
-    .tools .ask input { flex: 1; width: auto; }
+    .ask, .ask div { width: 100%; }
+    .panel-head { flex-wrap: wrap; }
     .stats { grid-template-columns: minmax(0, 1fr); }
     .stat, .stat:nth-child(odd) { min-height: 0; padding: 22px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
     .stat:last-child { border-bottom: 0; }

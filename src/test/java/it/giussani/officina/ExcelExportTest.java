@@ -28,7 +28,7 @@ class ExcelExportTest extends ApiTestBase {
         post("/visits", Map.of("licensePlate", "AB123CD")).statusCode(201);
 
         byte[] file = get("/vehicles/present/excel").statusCode(200)
-                .header("Content-Disposition", containsString(".xlsx"))
+                .header("Content-Disposition", containsString("filename=\"Officina JKR - Auto in officina il "))
                 .extract().asByteArray();
 
         try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(file))) {

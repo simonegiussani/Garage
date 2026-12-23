@@ -32,7 +32,7 @@ public class ExcelService {
     /** Creates an Excel file with one row for each visit. */
     public byte[] export(List<Visit> visits) {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream file = new ByteArrayOutputStream()) {
-            Sheet sheet = workbook.createSheet("Veicoli");
+            Sheet sheet = workbook.createSheet("Auto in officina");
             writeHeader(workbook, sheet);
 
             CellStyle dateStyle = workbook.createCellStyle();

@@ -177,7 +177,7 @@ function stat(status) {
     name.prepend(icon(STATUS[status].icon));
     link.append(element("strong", inStatus.length),
         group(name, element("small", statSummary(inStatus))),
-        element("span", "Vedi auto", "button"));
+        element("span", undefined, "button go"));
     link.onclick = event => {
         event.preventDefault();
         run(() => showColumn(status));
@@ -225,10 +225,18 @@ function plateButton(vehicle) {
     return plate;
 }
 
+function historyButton(vehicle) {
+    const button = element("button", "Vedi storico");
+    button.type = "button";
+    button.setAttribute("aria-label", `Vedi storico di ${vehicle.licensePlate}`);
+    button.onclick = () => run(() => showHistory(vehicle.licensePlate));
+    return button;
+}
+
 /** Button that moves the visit to the next status; collection asks for confirmation. */
 function nextButton(visit) {
     const {next, action} = STATUS[visit.status];
-    const button = element("button", action);
+    const button = element("button", action, "primary step");
     button.type = "button";
     button.onclick = () => next === "COLLECTED" ? askCollection(visit) : changeStatus(visit, next, button);
     return button;
@@ -406,12 +414,12 @@ function tableRow(...cells) {
 }
 
 function renderVehicles(vehicles) {
-    byId("vehicles-note").textContent = `${plural(vehicles.length, "veicolo registrato", "veicoli registrati")}. Clicca una targa per vedere lo storico.`;
+    byId("vehicles-note").textContent = `${plural(vehicles.length, "veicolo registrato", "veicoli registrati")}.`;
     byId("vehicles").replaceChildren(...vehicles.map(vehicle => {
         const visit = present.find(item => item.vehicle.id === vehicle.id);
         const state = element("span", visit ? STATUS[visit.status].label : "Non in officina", "state");
         if (visit) state.dataset.status = visit.status;
-        return tableRow(plateButton(vehicle), carName(vehicle), ownerName(vehicle.owner), state);
+        return tableRow(plateButton(vehicle), carName(vehicle), ownerName(vehicle.owner), state, historyButton(vehicle));
     }));
 }
 
@@ -532,13 +540,20 @@ document.querySelectorAll("dialog form").forEach(form => form.onsubmit = async e
 
 byId("history-form").onsubmit = event => {
     event.preventDefault();
+    const field = event.target.licensePlate;
+    if (!field.value.trim()) {
+        field.focus();
+        return;
+    }
     run(async () => {
-        await showHistory(event.target.licensePlate.value);
+        await showHistory(field.value);
         event.target.reset();
     });
 };
 byId("day").max = isoDay.format(new Date());
 byId("day").onchange = () => run(loadBoard);
+// the calendar opens from the whole field, not only from its small icon
+byId("day").onclick = () => byId("day").showPicker?.();
 byId("now").onclick = () => {
     byId("day").value = "";
     run(loadBoard);
