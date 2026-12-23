@@ -116,7 +116,7 @@ async function refresh() {
     allVehicles = vehicles;
     allOwners = owners;
     renderHome(week);
-    renderVehicles(vehicles);
+    renderVehicles();
     renderOwners(owners);
     renderOptions(vehicles, owners);
     updateArrival();
@@ -413,9 +413,20 @@ function tableRow(...cells) {
     return row;
 }
 
-function renderVehicles(vehicles) {
-    byId("vehicles-note").textContent = `${plural(vehicles.length, "veicolo registrato", "veicoli registrati")}.`;
-    byId("vehicles").replaceChildren(...vehicles.map(vehicle => {
+/** True if every word is in the plate, in the name of the car or in the name of the owner. */
+function matches(vehicle, words) {
+    const text = `${vehicle.licensePlate} ${formatPlate(vehicle.licensePlate)} ${vehicle.brand} ${vehicle.model} ${ownerName(vehicle.owner)}`.toLowerCase();
+    return words.every(word => text.includes(word));
+}
+
+/** Shows the vehicles that match the search field, all of them when it is empty. */
+function renderVehicles() {
+    const words = byId("vehicle-filter").value.toLowerCase().split(" ");
+    const found = allVehicles.filter(vehicle => matches(vehicle, words));
+    const total = plural(allVehicles.length, "veicolo registrato", "veicoli registrati");
+    byId("vehicles-note").textContent = found.length === allVehicles.length ? `${total}.` : `${found.length} di ${total}.`;
+    byId("vehicles-none").hidden = found.length > 0 || allVehicles.length === 0;
+    byId("vehicles").replaceChildren(...found.map(vehicle => {
         const visit = present.find(item => item.vehicle.id === vehicle.id);
         const state = element("span", visit ? STATUS[visit.status].label : "Non in officina", "state");
         if (visit) state.dataset.status = visit.status;
@@ -527,6 +538,7 @@ document.querySelectorAll("dialog form").forEach(form => form.onsubmit = async e
         await (form.id === "arrival-form" ? registerArrival(data) : api(form.dataset.path, "POST", data));
         form.reset();
         form.closest("dialog").close();
+        byId("vehicle-filter").value = ""; // or a new vehicle could stay hidden
         await run(async () => {
             await refresh();
             showMessage(form.dataset.done);
@@ -549,6 +561,14 @@ byId("history-form").onsubmit = event => {
         await showHistory(field.value);
         event.target.reset();
     });
+};
+// the list changes while typing; the button and Enter leave the field, which closes the keyboard of a phone
+byId("vehicle-filter").oninput = renderVehicles;
+byId("filter-form").onsubmit = event => {
+    event.preventDefault();
+    const field = byId("vehicle-filter");
+    if (field.value.trim()) field.blur();
+    else field.focus();
 };
 byId("day").max = isoDay.format(new Date());
 byId("day").onchange = () => run(loadBoard);

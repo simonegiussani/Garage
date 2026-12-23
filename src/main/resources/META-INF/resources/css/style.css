@@ -16,6 +16,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* the space of the scrollbar is always kept, so long and short pages have the same width */
+html { scrollbar-gutter: stable; }
+
 body {
     margin: 0;
     background: var(--ground);
@@ -128,7 +131,8 @@ nav a[aria-current="page"] { background: var(--button); color: #fff; }
 
 /* heading */
 main { padding-block: 28px 48px; }
-.heading { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+/* as tall as the greeting of the home page, so the content starts at the same height on every page */
+.heading { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; min-height: 83px; margin-bottom: 24px; }
 .heading h2 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
 .heading p { color: var(--muted); }
 .tools { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
@@ -195,7 +199,8 @@ main { padding-block: 28px 48px; }
 /* search of the history: the button is inside the field, and the focus line goes around both */
 .ask label { display: block; margin-bottom: 7px; font-size: 15px; font-weight: 600; }
 .ask div { display: flex; width: 340px; padding: 4px; border-radius: 25px; background: var(--surface); }
-.ask input { flex: 1; min-width: 0; min-height: 42px; padding: 0 8px 0 18px; border: 0; background: none; }
+.ask input { flex: 1; min-width: 0; min-height: 42px; margin: 0; padding: 0 8px 0 18px; border: 0; background: none; appearance: none; text-overflow: ellipsis; }
+#filter-form div { width: 400px; }
 .ask input:focus-visible { outline: none; }
 .ask div:has(input:focus-visible) { outline: 3px solid #6ea8f5; }
 .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; flex: 1; min-height: 150px; }
@@ -234,6 +239,9 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 12px 20px 12px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { padding-top: 0; color: var(--muted); font-size: 14px; font-weight: 500; }
 tbody tr:last-child td { padding-bottom: 0; border-bottom: 0; }
+/* same columns while the search changes the rows */
+[data-view="veicoli"] th { width: 20%; }
+#vehicles-none { padding-top: 16px; color: var(--muted); }
 #vehicles td:last-child { padding-right: 0; text-align: right; }
 .state { display: inline-flex; align-items: center; gap: 8px; }
 .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--stage, #d0d0d6); }
@@ -320,6 +328,7 @@ legend + * { clear: both; }
     .brand img { width: 26px; height: auto; }
     h1 { font-size: 18px; }
     nav a { padding-inline: 10px; }
+    .heading { min-height: 0; }
     .heading h2 { font-size: 26px; }
     .welcome h2 { font-size: 38px; }
     .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 22px; }
@@ -327,7 +336,7 @@ legend + * { clear: both; }
     .hero .total { margin-top: 28px; }
     .trend h3 { text-align: left; }
     .hero .total { font-size: 46px; }
-    .ask, .ask div { width: 100%; }
+    .ask, .ask div, #filter-form div, .tools:has(.ask) { width: 100%; }
     .panel-head { flex-wrap: wrap; }
     .stats { grid-template-columns: minmax(0, 1fr); }
     .stat, .stat:nth-child(odd) { min-height: 0; padding: 22px 18px; border-right: 0; border-bottom: 1px solid var(--line); }

@@ -89,13 +89,22 @@
     <section data-view="veicoli" hidden>
         <div class="heading">
             <div><h2>Veicoli</h2><p id="vehicles-note"></p></div>
-            <button type="button" class="primary" data-open="vehicle-dialog">Nuovo veicolo</button>
+            <div class="tools">
+                <form id="filter-form" class="ask" role="search">
+                    <div>
+                        <input type="search" id="vehicle-filter" autocomplete="off" aria-label="Cerca un veicolo" placeholder="Targa, auto o nome">
+                        <button class="primary">Cerca</button>
+                    </div>
+                </form>
+                <button type="button" class="primary" data-open="vehicle-dialog">Nuovo veicolo</button>
+            </div>
         </div>
         <div class="panel table-wrap">
             <table>
                 <thead><tr><th>Targa</th><th>Veicolo</th><th>Proprietario</th><th>Situazione</th><th aria-label="Storico"></th></tr></thead>
                 <tbody id="vehicles"></tbody>
             </table>
+            <p id="vehicles-none" hidden>Nessun veicolo trovato.</p>
         </div>
     </section>
 

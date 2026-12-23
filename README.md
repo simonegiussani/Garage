@@ -79,7 +79,8 @@ La Home mostra quanti veicoli sono in officina, gli ultimi 7 giorni, quanti sono
 ciascuno. Da lì si cerca lo storico di un veicolo e si scarica l'Excel.
 
 La Lavagna ha una colonna per ogni stato, adesso o in un giorno scelto. Un veicolo cambia stato con il suo
-pulsante o trascinandolo in un'altra colonna. Altre due pagine elencano veicoli e proprietari.
+pulsante o trascinandolo in un'altra colonna. Altre due pagine elencano veicoli e proprietari:
+i veicoli si possono cercare per targa, modello o proprietario.
 
 È fatta con HTML, CSS e JavaScript semplici e usa solo l'API descritta qui sotto.
 
