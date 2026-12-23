@@ -18,8 +18,11 @@
 
 /* the space of the scrollbar is always kept, so long and short pages have the same width */
 html { scrollbar-gutter: stable; }
+/* a window darkens the page but not that space, so it gets the same dark color */
+html:has(dialog[open]) { background: color-mix(in srgb, var(--ground) 78%, #1a1f24); }
 
 body {
+    min-height: 100vh;
     margin: 0;
     background: var(--ground);
     color: var(--ink);
@@ -30,7 +33,7 @@ body {
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: 22px; line-height: 1.25; }
 h3 { font-size: 17px; line-height: 1.3; }
-ul, .timeline { list-style: none; margin: 0; padding: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* controls */
@@ -86,24 +89,26 @@ button::before, .button::before, .step::after {
 [href$="/excel"]::before { width: 15px; height: 16px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 1.2v9.3M3 6.4l4.5 4.4L12 6.4M1.2 14.8h12.6'/%3E%3C/svg%3E"); }
 /* the search has a magnifying glass */
 .ask button::before { height: 16px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='5.3'/%3E%3Cpath d='M10.8 10.8l3.9 3.9'/%3E%3C/svg%3E"); }
+/* the button that closes a window has a cross */
+.close::before { width: 14px; height: 14px; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M2 2l10 10M12 2L2 12'/%3E%3C/svg%3E"); }
 /* actions that go back have the arrow the other way */
 [data-close]::before, [data-back]::before { scale: -1 1; }
 .primary, .outline { padding-inline: 18px; text-decoration: none; }
 .primary { background: var(--button); color: #fff; }
 .outline { border: 1.5px solid var(--button); background: var(--surface); }
 .step::after { margin-left: auto; }
-.go { justify-content: center; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; background: var(--button); color: #fff; }
+.go { flex: none; justify-content: center; width: 40px; min-height: 40px; padding: 0; border-radius: 50%; background: var(--button); color: #fff; }
 .plate, .week button { text-decoration: none; }
 /* touch screens have no mouse, and would keep the last pressed button dark */
 @media (hover: hover) {
     button:hover, .button:hover { color: var(--accent); }
-    .primary:hover, .outline:hover, .stat:hover .go { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .primary:hover, .outline:hover, .close:hover, .stat:hover .go { border-color: var(--accent); background: var(--accent); color: #fff; }
 }
 /* the arrow leaves on one side and comes back from the other, the one of the download from top to bottom */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     button:hover::before, .button:hover::before, .stat:hover .go::before, .step:hover::after { animation: pass .4s ease-in-out; }
     [href$="/excel"]:hover::before { animation-name: drop; }
-    [data-open]:hover::before, .ask button:hover::before { animation: none; }
+    [data-open]:hover::before, .close:hover::before, .ask button:hover::before { animation: none; }
     @keyframes pass {
         49% { transform: translateX(12px); opacity: 0; }
         50% { transform: translateX(-12px); opacity: 0; }
@@ -270,7 +275,8 @@ button.plate:hover, button.plate:focus-visible { color: #14181a; border-color: v
 
 /* dialogs */
 dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 28px; border: 0; border-radius: 14px; color: var(--ink); box-shadow: 0 24px 64px rgb(26 31 36 / .25); }
-dialog::backdrop { background: rgb(26 31 36 / .4); }
+/* the page behind a window looks like frosted glass */
+dialog::backdrop { background: rgb(26 31 36 / .22); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); }
 dialog label { display: block; margin-top: 16px; font-size: 15px; font-weight: 600; }
 dialog input, dialog select { display: block; width: 100%; margin-top: 5px; font-size: 16px; font-weight: 400; }
 input[name="licensePlate"], input[name="taxCode"] { text-transform: uppercase; }
@@ -287,23 +293,33 @@ legend + * { clear: both; }
 .form-error:empty { display: none; }
 #collect-text { margin-top: 10px; color: var(--muted); }
 
-/* history panel */
-.drawer { width: min(440px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; border-radius: 0; }
-.drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-#history-vehicle { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 28px; }
+/* history of a vehicle: a card for each visit, with its four steps in a row */
+.history { width: min(680px, calc(100vw - 32px)); padding: 0; border-radius: var(--radius); }
+.history-head { position: sticky; top: 0; z-index: 1; display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 24px 28px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.history-body { padding: 20px 28px 28px; }
+#history-vehicle { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+#history-vehicle strong { font-size: 19px; }
+#history-title { margin-bottom: 14px; font-size: 16px; font-weight: 600; }
 #history-empty { color: var(--muted); }
-.timeline li { position: relative; padding: 0 0 28px 28px; border-left: 2px solid var(--line); margin-left: 7px; }
-.timeline li:last-child { border-color: transparent; padding-bottom: 0; }
-.timeline li::before { content: ""; position: absolute; left: -9px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--stage); }
-.timeline strong { display: block; font-size: 17px; }
-.timeline span { font-weight: 600; font-size: 15px; }
-.timeline dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; margin: 8px 0 0; font-size: 15px; }
-.timeline dt { color: var(--muted); }
-.timeline dd { margin: 0; }
+#history { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+#history li { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; justify-content: space-between; padding: 18px 20px; border-radius: 14px; background: var(--soft); }
+#history h3 { font-size: 18px; }
+#history .state { font-size: 15px; font-weight: 600; }
+#history dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; margin: 12px 0 0; font-size: 15px; }
+#history dl div { position: relative; padding-top: 24px; }
+#history dl div::before { content: ""; position: absolute; top: 3px; left: 0; z-index: 1; width: 12px; height: 12px; border: 2px solid #c4c4cc; border-radius: 50%; background: var(--soft); }
+#history dl div:not(:last-child)::after { content: ""; position: absolute; top: 8px; left: 0; right: 0; height: 2px; background: #dcdce2; }
+#history dl .done::before { border-color: var(--stage); background: var(--stage); }
+#history dl div:has(+ .done)::after { background: var(--stage); }
+#history dt { color: var(--muted); }
+#history dd { margin: 0; font-weight: 600; }
+#history dd + dd { color: var(--muted); font-weight: 400; }
 
 @media (prefers-reduced-motion: no-preference) {
-    .drawer[open] { animation: slide .2s ease-out; }
-    @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+    .history[open] { animation: appear .2s ease-out; }
+    dialog[open]::backdrop { animation: fade .2s ease-out; }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes appear { from { transform: translateY(14px); opacity: 0; } }
 }
 
 
@@ -345,5 +361,8 @@ legend + * { clear: both; }
     .panel { padding: 20px 18px; }
     .tasks li { grid-template-columns: minmax(0, 1fr); }
     .board { grid-template-columns: minmax(0, 1fr); }
+    .history-head, .history-body { padding-inline: 18px; }
+    #history dl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+    #history dl div:nth-child(2)::after { content: none; }
     .column { min-height: 0; }
 }

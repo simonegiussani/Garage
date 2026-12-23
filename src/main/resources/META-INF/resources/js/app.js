@@ -27,7 +27,8 @@ const FIELDS = {
 
 const MAX_TASKS = 8; // rows shown on the home page
 const TIME_ZONE = "Europe/Rome";
-const dateFormat = new Intl.DateTimeFormat("it-IT", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE});
+const dayFormat = new Intl.DateTimeFormat("it-IT", {day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE});
+const timeFormat = new Intl.DateTimeFormat("it-IT", {hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE});
 const longDate = new Intl.DateTimeFormat("it-IT", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
 const isoDay = new Intl.DateTimeFormat("en-CA", {timeZone: TIME_ZONE});
 const relativeDay = new Intl.RelativeTimeFormat("it", {numeric: "auto"});
@@ -385,19 +386,24 @@ async function showHistory(text) {
 
     byId("history-vehicle").replaceChildren(element("div", formatPlate(licensePlate), "plate"),
         group(element("strong", carName(vehicle)), element("br"), `${vehicle.owner.firstName} ${vehicle.owner.lastName}`));
+    byId("history-title").textContent = `Storico: ${plural(history.length, "ingresso", "ingressi")}`;
     byId("history").replaceChildren(...history.map(historyItem));
     byId("history-empty").hidden = history.length > 0;
     byId("history-dialog").showModal();
 }
 
+/** One visit: the work done, its status and the date of each step, with a dash for the steps still to do. */
 function historyItem(visit) {
     const item = element("li");
     item.dataset.status = visit.status;
-    const dates = element("dl");
+    const steps = element("dl");
     for (const [label, date] of [["Arrivo", visit.arrivedAt], ["Inizio lavoro", visit.startedAt], ["Fine lavoro", visit.finishedAt], ["Ritiro", visit.collectedAt]]) {
-        if (date) dates.append(element("dt", label), element("dd", dateFormat.format(new Date(date))));
+        const step = group(element("dt", label), element("dd", date ? dayFormat.format(new Date(date)) : "–"));
+        if (date) step.append(element("dd", `ore ${timeFormat.format(new Date(date))}`));
+        step.classList.toggle("done", Boolean(date));
+        steps.append(step);
     }
-    item.append(element("strong", visit.description ?? "Lavoro non indicato"), element("span", STATUS[visit.status].label), dates);
+    item.append(element("h3", visit.description ?? "Lavoro non indicato"), element("span", STATUS[visit.status].label, "state"), steps);
     return item;
 }
 
@@ -525,6 +531,10 @@ async function run(task) {
 
 document.querySelectorAll("[data-open]").forEach(button => button.onclick = () => byId(button.dataset.open).showModal());
 document.querySelectorAll("[data-close]").forEach(button => button.onclick = () => button.closest("dialog").close());
+// the history has nothing to fill in, so a click outside closes it too
+byId("history-dialog").onclick = event => {
+    if (event.target === byId("history-dialog")) event.target.close();
+};
 
 document.querySelectorAll("dialog form").forEach(form => form.onsubmit = async event => {
     event.preventDefault();

@@ -124,14 +124,16 @@
 
 <p id="message" class="toast" role="status" hidden></p>
 
-<dialog id="history-dialog" class="drawer" aria-labelledby="history-title">
-    <div class="drawer-head">
-        <h2 id="history-title">Storico</h2>
-        <button type="button" data-close>Chiudi</button>
+<dialog id="history-dialog" class="history" aria-labelledby="history-title">
+    <div class="history-head">
+        <div id="history-vehicle"></div>
+        <button type="button" class="go close" data-close aria-label="Chiudi"></button>
     </div>
-    <div id="history-vehicle"></div>
-    <ol id="history" class="timeline"></ol>
-    <p id="history-empty" hidden>Questo veicolo non è mai stato in officina.</p>
+    <div class="history-body">
+        <h2 id="history-title">Storico</h2>
+        <ol id="history"></ol>
+        <p id="history-empty" hidden>Questo veicolo non è mai stato in officina.</p>
+    </div>
 </dialog>
 
 <dialog id="collect-dialog" aria-labelledby="collect-title">
